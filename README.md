@@ -1,4 +1,8 @@
-# Haylou Windows
+<p align="center">
+  <img src="app/assets/haylou.png" width="112" height="112" alt="Ícone do Haylou Windows">
+</p>
+
+<h1 align="center">Haylou Windows</h1>
 
 **Conecte o Haylou S40 e volte ao jogo.** O aplicativo reconhece o fone no Bluetooth do Windows, abre o painel e ativa baixa latência e multidispositivo. Você escolhe quais dessas ações executar a cada conexão.
 
@@ -16,11 +20,11 @@ Em **Automações**, configure a abertura da janela, o modo Gamer e a conexão m
 | Som e mídia | Escolher perfis de equalização, controlar a reprodução e o volume |
 | Ajustes | Alternar tema e idioma, ver estatísticas e iniciar com o Windows |
 
-Fechar a janela mantém o monitoramento na bandeja. Clique no ícone para voltar ou use **Sair** para encerrar. O fone precisa estar pareado e conectado ao PC. Pareie o segundo dispositivo separadamente.
+Fechar a janela mantém o monitoramento na bandeja. O ponto no ícone indica o modo de ruído. Cinza indica Normal, vermelho indica ANC, verde indica Transparência e roxo indica ANC+. Clique no ícone para voltar ou use **Sair** para encerrar. O fone precisa estar pareado e conectado ao PC. Pareie o segundo dispositivo separadamente.
 
 ## Como instalar
 
-Versão **1.4.0-beta.1** para Windows x64, testada com o Haylou S40. Para executar a partir do código, instale Python 3.12 e Git e use o PowerShell.
+Versão **1.4.0-beta.2** para Windows x64, testada com o Haylou S40. Para executar a partir do código, instale Python 3.12 e Git e use o PowerShell.
 
 ```powershell
 git clone https://github.com/vnfiora/haylou-windows.git
@@ -47,6 +51,10 @@ Copie a pasta completa `.dist\Haylou S40`, incluindo `_internal`, para um local 
 - `docs/` registra o comportamento do fone e a interface.
 
 Configurações, endereço Bluetooth e históricos ficam em `%APPDATA%\haylou-s40-win`. Remova dados pessoais antes de compartilhar diagnósticos.
+
+## Ícone do aplicativo
+
+O [desenho vetorial](app/assets/haylou.svg) combina o arco do S40 com uma onda de áudio. O [ícone do Windows](app/assets/s40.ico) inclui 15 tamanhos, de 16 a 256 pixels. Os arquivos já estão prontos para uso. Para regenerá-los com Node.js, instale `@resvg/resvg-js@2.6.2` e execute `node scripts/icons.cjs` na raiz do projeto.
 
 ## Créditos
 

@@ -9,7 +9,7 @@ import sys
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(os.environ.get("APPDATA", APP_DIR), "haylou-s40-win", "config.json")
-ICON_PATH = os.path.join(APP_DIR, "assets", "s40.png")
+ICON_PATH = os.path.join(APP_DIR, "assets", "haylou.png")
 
 # ─── Persistência (lembra último estado/EQ) ───
 def load_config() -> dict:
@@ -110,7 +110,7 @@ def notify(title: str, msg: str):
         try:
             from win10toast_click import ToastNotifier
             ToastNotifier().show_toast(title, msg, duration=5, threaded=True,
-                                       icon_path=None)
+                                       icon_path=os.path.join(APP_DIR, "assets", "s40.ico"))
         except Exception:
             # fallback: PowerShell balloon
             try:
@@ -134,33 +134,18 @@ def register_hotkey(combo: str, callback):
         pass
 
 # ─── System Tray ───
-# cor (RGB) + letra por modo: Normal cinza, ANC vermelho, Transparência azul
-TRAY_MODE = {
-    0: ((100, 116, 139), "N"),
-    1: ((255, 59, 92),   "A"),
-    2: ((59, 130, 246),  "T"),
-}
-TRAY_MODE_NAMES = {0: "Normal", 1: "ANC", 2: "Transparência"}
+TRAY_MODE_NAMES = {0: "Normal", 1: "ANC", 2: "Transparência", 4: "ANC+"}
+TRAY_COLORS = {0: "#94A3B8", 1: "#FF4866", 2: "#12DCAF", 4: "#AD75FF"}
 
 def _mode_icon_img(mode: int):
-    """Gera um ícone 64x64 com a cor do modo e a inicial no centro."""
-    from PIL import Image, ImageDraw, ImageFont
-    color, letter = TRAY_MODE.get(mode, ((255, 59, 92), "A"))
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.ellipse([2, 2, 62, 62], fill=color + (255,))
-    try:
-        font = ImageFont.truetype("segoeuib.ttf", 40)
-    except Exception:
-        font = ImageFont.load_default()
-    try:
-        bb = d.textbbox((0, 0), letter, font=font)
-        tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        d.text(((64 - tw) / 2 - bb[0], (64 - th) / 2 - bb[1]), letter,
-               fill=(255, 255, 255, 255), font=font)
-    except Exception:
-        d.text((22, 14), letter, fill=(255, 255, 255, 255), font=font)
-    return img
+    """Use the app symbol with a small noise-mode indicator."""
+    from PIL import Image, ImageDraw
+    with Image.open(ICON_PATH) as src:
+        icon = src.convert("RGBA")
+    draw = ImageDraw.Draw(icon)
+    draw.ellipse((173, 173, 253, 253), fill=TRAY_COLORS.get(mode, "#94A3B8"),
+                 outline="white", width=10)
+    return icon.resize((64, 64), Image.Resampling.LANCZOS)
 
 def _tray_t(key, fallback):
     """Tradução pro tray sem acoplar forte: usa i18n se disponível, senão o fallback PT."""
@@ -206,7 +191,7 @@ def make_tray(on_show, on_anc, on_transp, on_normal, on_quit, get_mode=lambda: 1
     return icon
 
 def update_tray_mode(icon, mode: int, get_mode=None, get_batt=None):
-    """Atualiza o ícone da bandeja pro modo atual (cor+letra+tooltip+menu).
+    """Atualiza o ícone da bandeja pro modo atual (indicador, tooltip e menu).
     Passa get_mode/get_batt pra recompor o tooltip com bateria; sem eles, só o modo."""
     if not icon:
         return
@@ -258,9 +243,17 @@ def set_window_icon(title: str, ico_path: str, retries: int = 40):
     _SetClassLong.restype = ctypes.c_void_p
     _SetClassLong.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_void_p]
 
+    from functools import lru_cache
+
+    @lru_cache(maxsize=8)
+    def _icons(dpi):
+        big = u.LoadImageW(None, ico_path, IMAGE_ICON, round(32*dpi/96), round(32*dpi/96), LR_LOADFROMFILE)
+        small = u.LoadImageW(None, ico_path, IMAGE_ICON, round(16*dpi/96), round(16*dpi/96), LR_LOADFROMFILE)
+        return big, small
+
     def _apply(hwnd):
-        big = u.LoadImageW(None, ico_path, IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE)
-        small = u.LoadImageW(None, ico_path, IMAGE_ICON, 16, 16, LR_LOADFROMFILE)
+        dpi = u.GetDpiForWindow(wintypes.HWND(hwnd)) if hasattr(u, "GetDpiForWindow") else 96
+        big, small = _icons(dpi or 96)
         if not big:
             return False
         u.SendMessageW(hwnd, WM_SETICON, ICON_BIG, big)       # barra de título / Alt+Tab
