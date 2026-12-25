@@ -1,0 +1,26 @@
+# Haylou S40 — Windows control app dependencies (Python 3.10+ on Windows).
+# Pinned for reproducible CI builds (the artifact CI signs must be deterministic).
+flet==0.85.1            # Flutter-powered desktop UI
+flet-desktop==0.85.1    # bundled Flutter desktop client
+# S40 usa Classic BT RFCOMM via socket.AF_BTH nativo do Windows — bleak removido
+pycaw==20251023         # Windows volume control
+comtypes==1.4.16        # COM bridge for pycaw
+pystray==0.19.5         # system tray icon
+pillow==12.2.0          # tray icon + app icon rendering
+keyboard==0.13.5        # global hotkey (Ctrl+Alt+A)
+win10toast-click==0.1.2 # low-battery toast notifications
+
+# WinRT — now-playing (SMTC) + device enumeration (discovery do S40).
+# The specific namespace packages are required; the bare `winrt` metapackage does NOT pull these in.
+winrt-runtime==3.2.1
+winrt-Windows.Devices.Enumeration==3.2.1
+winrt-Windows.Foundation==3.2.1
+winrt-Windows.Foundation.Collections==3.2.1
+winrt-Windows.Media.Control==3.2.1
+winrt-Windows.Storage.Streams==3.2.1
+
+# Packaging (build the .exe)
+pyinstaller==6.20.0
+pyinstaller-hooks-contrib==2026.5
+pywin32==312
+setuptools==80.10.2

@@ -1,0 +1,15 @@
+.venv/
+.build/
+.dist/
+__pycache__/
+*.py[cod]
+*.log
+*.spec
+*.exe
+*.lnk
+*.json
+*.zip
+.env*
+.vscode/
+.idea/
+Thumbs.db
